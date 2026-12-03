@@ -15,7 +15,6 @@ Install Invoke-AtomicRedTeam and its atomics on Windows and Linux.
 roles:
   - name: dotknewt.ludus_atomic_red_team
     src: https://github.com/dotknewt/ludus_atomic_red_team
-    version: 2.0.0
 collections:
   - name: ansible.windows
 ```

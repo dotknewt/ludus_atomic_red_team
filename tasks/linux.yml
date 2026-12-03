@@ -6,7 +6,7 @@
       - -NoProfile
       - -Command
       - $PSHOME
-  register: atomic_red_team_pwsh_check
+  register: ludus_atomic_red_team_pwsh_check
   changed_when: false
   failed_when: false
 
@@ -18,7 +18,7 @@
       are Debian 12 or 13, Ubuntu 22.04, 24.04, or 26.04, and Kali Linux
       (using its own repository).
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - not (
         (ansible_distribution == 'Kali')
         or
@@ -39,7 +39,7 @@
     cache_valid_time: 3600
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution in ['Debian', 'Ubuntu']
 
 - name: Download Microsoft's PowerShell repository package
@@ -54,7 +54,7 @@
     mode: '0644'
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution in ['Debian', 'Ubuntu']
 
 - name: Register Microsoft's PowerShell repository
@@ -63,7 +63,7 @@
     state: present
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution in ['Debian', 'Ubuntu']
 
 - name: Remove Microsoft's PowerShell repository package
@@ -72,7 +72,7 @@
     state: absent
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution in ['Debian', 'Ubuntu']
 
 - name: Install PowerShell from Microsoft's repository
@@ -82,7 +82,7 @@
     update_cache: true
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution in ['Debian', 'Ubuntu']
 
 - name: Install PowerShell from the Kali repository
@@ -92,49 +92,49 @@
     update_cache: true
   become: true
   when:
-    - atomic_red_team_pwsh_check.rc != 0
+    - ludus_atomic_red_team_pwsh_check.rc != 0
     - ansible_distribution == 'Kali'
 
 - name: Ensure the Atomic Red Team installation directory exists
   ansible.builtin.file:
-    path: "{{ atomic_red_team_install_path_linux }}"
+    path: "{{ ludus_atomic_red_team_install_path_linux }}"
     state: directory
     mode: '0755'
   become: true
 
 - name: Check for the Invoke-AtomicRedTeam module manifest
   ansible.builtin.stat:
-    path: "{{ atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1"
-  register: atomic_red_team_module_manifest
+    path: "{{ ludus_atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1"
+  register: ludus_atomic_red_team_module_manifest
 
 - name: Check for the atomics directory
   ansible.builtin.stat:
-    path: "{{ atomic_red_team_install_path_linux }}/atomics"
-  register: atomic_red_team_atomics_directory
+    path: "{{ ludus_atomic_red_team_install_path_linux }}/atomics"
+  register: ludus_atomic_red_team_atomics_directory
 
 - name: Derive the atomics installer URL
   ansible.builtin.set_fact:
-    atomic_red_team_atomics_installer_url: >-
-      {{ atomic_red_team_installer_url |
+    ludus_atomic_red_team_atomics_installer_url: >-
+      {{ ludus_atomic_red_team_installer_url |
       regex_replace('install-atomicredteam\.ps1$', 'install-atomicsfolder.ps1') }}
 
 - name: Download the Invoke-AtomicRedTeam installer
   ansible.builtin.get_url:
-    url: "{{ atomic_red_team_installer_url }}"
-    dest: "{{ atomic_red_team_install_path_linux }}/install-atomicredteam.ps1"
+    url: "{{ ludus_atomic_red_team_installer_url }}"
+    dest: "{{ ludus_atomic_red_team_install_path_linux }}/install-atomicredteam.ps1"
     mode: '0755'
   become: true
-  when: not atomic_red_team_module_manifest.stat.exists
+  when: not ludus_atomic_red_team_module_manifest.stat.exists
 
 - name: Download the atomics installer
   ansible.builtin.get_url:
-    url: "{{ atomic_red_team_atomics_installer_url }}"
-    dest: "{{ atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
+    url: "{{ ludus_atomic_red_team_atomics_installer_url }}"
+    dest: "{{ ludus_atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
     mode: '0755'
   become: true
   when:
-    - atomic_red_team_install_atomics
-    - not atomic_red_team_atomics_directory.stat.exists
+    - ludus_atomic_red_team_install_atomics
+    - not ludus_atomic_red_team_atomics_directory.stat.exists
 
 - name: Ensure powershell-yaml is installed for all users
   ansible.builtin.command:
@@ -159,9 +159,9 @@
         } else {
           Write-Output 'present'
         }
-  register: atomic_red_team_powershell_yaml
-  changed_when: "'installed' in atomic_red_team_powershell_yaml.stdout"
-  failed_when: atomic_red_team_powershell_yaml.rc != 0
+  register: ludus_atomic_red_team_powershell_yaml
+  changed_when: "'installed' in ludus_atomic_red_team_powershell_yaml.stdout"
+  failed_when: ludus_atomic_red_team_powershell_yaml.rc != 0
   become: true
 
 - name: Install Invoke-AtomicRedTeam
@@ -175,13 +175,13 @@
         $installPath = $env:ATOMIC_RED_TEAM_INSTALL_PATH;
         . $installer;
         Install-AtomicRedTeam -InstallPath $installPath
-    creates: "{{ atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1"
+    creates: "{{ ludus_atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1"
   environment:
-    ATOMIC_RED_TEAM_INSTALLER: "{{ atomic_red_team_install_path_linux }}/install-atomicredteam.ps1"
-    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ atomic_red_team_install_path_linux }}"
-  register: atomic_red_team_module_install
+    ATOMIC_RED_TEAM_INSTALLER: "{{ ludus_atomic_red_team_install_path_linux }}/install-atomicredteam.ps1"
+    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ ludus_atomic_red_team_install_path_linux }}"
+  register: ludus_atomic_red_team_module_install
   become: true
-  when: not atomic_red_team_module_manifest.stat.exists
+  when: not ludus_atomic_red_team_module_manifest.stat.exists
 
 - name: Install atomics without payloads
   ansible.builtin.command:
@@ -194,16 +194,16 @@
         $installPath = $env:ATOMIC_RED_TEAM_INSTALL_PATH;
         . $installer;
         Install-AtomicsFolder -InstallPath $installPath -NoPayloads
-    creates: "{{ atomic_red_team_install_path_linux }}/atomics"
+    creates: "{{ ludus_atomic_red_team_install_path_linux }}/atomics"
   environment:
-    ATOMIC_RED_TEAM_INSTALLER: "{{ atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
-    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ atomic_red_team_install_path_linux }}"
-  register: atomic_red_team_atomics_install
+    ATOMIC_RED_TEAM_INSTALLER: "{{ ludus_atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
+    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ ludus_atomic_red_team_install_path_linux }}"
+  register: ludus_atomic_red_team_atomics_install
   become: true
   when:
-    - atomic_red_team_install_atomics
-    - atomic_red_team_no_payloads
-    - not atomic_red_team_atomics_directory.stat.exists
+    - ludus_atomic_red_team_install_atomics
+    - ludus_atomic_red_team_no_payloads
+    - not ludus_atomic_red_team_atomics_directory.stat.exists
 
 - name: Install atomics with payloads
   ansible.builtin.command:
@@ -216,16 +216,16 @@
         $installPath = $env:ATOMIC_RED_TEAM_INSTALL_PATH;
         . $installer;
         Install-AtomicsFolder -InstallPath $installPath
-    creates: "{{ atomic_red_team_install_path_linux }}/atomics"
+    creates: "{{ ludus_atomic_red_team_install_path_linux }}/atomics"
   environment:
-    ATOMIC_RED_TEAM_INSTALLER: "{{ atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
-    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ atomic_red_team_install_path_linux }}"
-  register: atomic_red_team_atomics_install
+    ATOMIC_RED_TEAM_INSTALLER: "{{ ludus_atomic_red_team_install_path_linux }}/install-atomicsfolder.ps1"
+    ATOMIC_RED_TEAM_INSTALL_PATH: "{{ ludus_atomic_red_team_install_path_linux }}"
+  register: ludus_atomic_red_team_atomics_install
   become: true
   when:
-    - atomic_red_team_install_atomics
-    - not atomic_red_team_no_payloads
-    - not atomic_red_team_atomics_directory.stat.exists
+    - ludus_atomic_red_team_install_atomics
+    - not ludus_atomic_red_team_no_payloads
+    - not ludus_atomic_red_team_atomics_directory.stat.exists
 
 - name: Verify Invoke-AtomicRedTeam and the atomics folder
   ansible.builtin.command:
@@ -235,7 +235,7 @@
       - -Command
       - >-
         $ErrorActionPreference = 'Stop';
-        $manifest = '{{ atomic_red_team_install_path_linux
+        $manifest = '{{ ludus_atomic_red_team_install_path_linux
         }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1';
         if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
           throw "Invoke-AtomicRedTeam manifest is missing: $manifest"
@@ -244,8 +244,8 @@
         if (-not (Get-Command Invoke-AtomicTest -ErrorAction SilentlyContinue)) {
           throw 'Invoke-AtomicTest is not available after importing the module'
         };
-        {% if atomic_red_team_install_atomics %}
-        $atomics = '{{ atomic_red_team_install_path_linux }}/atomics';
+        {% if ludus_atomic_red_team_install_atomics %}
+        $atomics = '{{ ludus_atomic_red_team_install_path_linux }}/atomics';
         if (-not (Test-Path -LiteralPath $atomics -PathType Container)) {
           throw "Atomics directory is missing: $atomics"
         };
@@ -256,9 +256,9 @@
         };
         {% endif %}
         Write-Output 'Invoke-AtomicRedTeam verification passed'
-  register: atomic_red_team_verification
+  register: ludus_atomic_red_team_verification
   changed_when: false
-  failed_when: atomic_red_team_verification.rc != 0
+  failed_when: ludus_atomic_red_team_verification.rc != 0
   become: true
 
 - name: Resolve the PowerShell home directory
@@ -268,25 +268,25 @@
       - -NoProfile
       - -Command
       - $PSHOME
-  register: atomic_red_team_pshome
+  register: ludus_atomic_red_team_pshome
   changed_when: false
   failed_when: >-
-    atomic_red_team_pshome.rc != 0 or
-    atomic_red_team_pshome.stdout | trim | length == 0
+    ludus_atomic_red_team_pshome.rc != 0 or
+    ludus_atomic_red_team_pshome.stdout | trim | length == 0
   become: true
 
 - name: Configure the AllUsers PowerShell profile
   ansible.builtin.blockinfile:
-    path: "{{ atomic_red_team_pshome.stdout | trim }}/Microsoft.PowerShell_profile.ps1"
+    path: "{{ ludus_atomic_red_team_pshome.stdout | trim }}/Microsoft.PowerShell_profile.ps1"
     create: true
     mode: '0644'
-    marker: "# {mark} {{ atomic_red_team_profile_marker }} (managed by Ansible)"
+    marker: "# {mark} {{ ludus_atomic_red_team_profile_marker }} (managed by Ansible)"
     marker_begin: BEGIN
     marker_end: END
     block: |
-      Import-Module "{{ atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1" -Force
-      {% if atomic_red_team_install_atomics %}
-      $PSDefaultParameterValues["Invoke-AtomicTest:PathToAtomicsFolder"] = "{{ atomic_red_team_install_path_linux }}/atomics"
+      Import-Module "{{ ludus_atomic_red_team_install_path_linux }}/invoke-atomicredteam/Invoke-AtomicRedTeam.psd1" -Force
+      {% if ludus_atomic_red_team_install_atomics %}
+      $PSDefaultParameterValues["Invoke-AtomicTest:PathToAtomicsFolder"] = "{{ ludus_atomic_red_team_install_path_linux }}/atomics"
       {% endif %}
   become: true
 
@@ -302,7 +302,7 @@
         -ErrorAction SilentlyContinue)) {
           throw 'Invoke-AtomicTest is not available in a fresh session'
         }
-  register: atomic_red_team_fresh_session
+  register: ludus_atomic_red_team_fresh_session
   changed_when: false
-  failed_when: atomic_red_team_fresh_session.rc != 0
+  failed_when: ludus_atomic_red_team_fresh_session.rc != 0
   become: true

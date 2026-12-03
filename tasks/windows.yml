@@ -101,26 +101,26 @@
           unmet_preferences = @($unmetPreferences)
       }
     parameters:
-      InstallPath: "{{ atomic_red_team_install_path_windows }}"
-      Mode: "{{ atomic_red_team_defender_mode }}"
-  register: atomic_red_team_defender
+      InstallPath: "{{ ludus_atomic_red_team_install_path_windows }}"
+      Mode: "{{ ludus_atomic_red_team_defender_mode }}"
+  register: ludus_atomic_red_team_defender
 
 - name: Report installation on a host with inactive Defender
   ansible.builtin.debug:
     msg: "WinDefend is stopped and confirmed inactive; continuing without reading or changing Defender preferences."
-  when: atomic_red_team_defender.result.inactive_defender | default(false) | bool
+  when: ludus_atomic_red_team_defender.result.inactive_defender | default(false) | bool
 
 - name: Report the Defender exclusion fallback
   ansible.builtin.debug:
     msg: >-
       Windows Defender protection could not be fully disabled; falling back to
-      a Defender exclusion for {{ atomic_red_team_install_path_windows }}.
+      a Defender exclusion for {{ ludus_atomic_red_team_install_path_windows }}.
       Unmet preferences:
-      {{ atomic_red_team_defender.result.unmet_preferences | default([], true) | join(', ') | default('none', true) }}.
+      {{ ludus_atomic_red_team_defender.result.unmet_preferences | default([], true) | join(', ') | default('none', true) }}.
       Set-MpPreference error:
-      {{ atomic_red_team_defender.result.preference_error | default('none', true) }}.
+      {{ ludus_atomic_red_team_defender.result.preference_error | default('none', true) }}.
   when:
-    - atomic_red_team_defender.result.fallback | default(false) | bool
+    - ludus_atomic_red_team_defender.result.fallback | default(false) | bool
 
 - name: Enable TLS 1.2 for PowerShell downloads
   ansible.windows.win_powershell:
@@ -193,48 +193,48 @@
 
 - name: Create the Atomic Red Team installation directory
   ansible.windows.win_file:
-    path: "{{ atomic_red_team_install_path_windows }}"
+    path: "{{ ludus_atomic_red_team_install_path_windows }}"
     state: directory
 
 - name: Check for the installed Atomic Red Team module
   ansible.windows.win_stat:
-    path: '{{ atomic_red_team_install_path_windows }}\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1'
+    path: '{{ ludus_atomic_red_team_install_path_windows }}\invoke-atomicredteam\Invoke-AtomicRedTeam.psd1'
     get_checksum: false
-  register: atomic_red_team_module
+  register: ludus_atomic_red_team_module
 
 - name: Check for the installed atomics
   ansible.windows.win_stat:
-    path: '{{ atomic_red_team_install_path_windows }}\atomics'
+    path: '{{ ludus_atomic_red_team_install_path_windows }}\atomics'
     get_checksum: false
-  register: atomic_red_team_atomics
-  when: atomic_red_team_install_atomics | bool
+  register: ludus_atomic_red_team_atomics
+  when: ludus_atomic_red_team_install_atomics | bool
 
 - name: Refuse pending downloads when Defender protection has no exclusion
   ansible.builtin.assert:
     that:
       - >-
         not (
-          atomic_red_team_defender.result.available | default(false) | bool and
-          atomic_red_team_defender.result.realtime | default(false) | bool and
-          not (atomic_red_team_defender.result.exclusion_present | default(false) | bool)
+          ludus_atomic_red_team_defender.result.available | default(false) | bool and
+          ludus_atomic_red_team_defender.result.realtime | default(false) | bool and
+          not (ludus_atomic_red_team_defender.result.exclusion_present | default(false) | bool)
         )
     fail_msg: >-
       Windows Defender real-time protection is enabled and the Atomic Red Team
       install path has no Defender exclusion; refusing to download atomics.
   when:
     - >-
-      (not (atomic_red_team_module.stat.exists | default(false) | bool)) or
+      (not (ludus_atomic_red_team_module.stat.exists | default(false) | bool)) or
       (
-        atomic_red_team_install_atomics | bool and
-        not (atomic_red_team_atomics.stat.exists | default(false) | bool)
+        ludus_atomic_red_team_install_atomics | bool and
+        not (ludus_atomic_red_team_atomics.stat.exists | default(false) | bool)
       )
 
 - name: Download the Atomic Red Team installer
   ansible.windows.win_get_url:
-    url: "{{ atomic_red_team_installer_url }}"
-    dest: '{{ atomic_red_team_install_path_windows }}\install-atomicredteam.ps1'
+    url: "{{ ludus_atomic_red_team_installer_url }}"
+    dest: '{{ ludus_atomic_red_team_install_path_windows }}\install-atomicredteam.ps1'
     validate_certs: true
-  when: not (atomic_red_team_module.stat.exists | default(false) | bool)
+  when: not (ludus_atomic_red_team_module.stat.exists | default(false) | bool)
 
 - name: Run the Atomic Red Team installer
   ansible.windows.win_powershell:
@@ -248,18 +248,18 @@
       . $InstallerScript
       Install-AtomicRedTeam -InstallPath $InstallPath
     parameters:
-      InstallerScript: '{{ atomic_red_team_install_path_windows }}\install-atomicredteam.ps1'
-      InstallPath: "{{ atomic_red_team_install_path_windows }}"
-  when: not (atomic_red_team_module.stat.exists | default(false) | bool)
+      InstallerScript: '{{ ludus_atomic_red_team_install_path_windows }}\install-atomicredteam.ps1'
+      InstallPath: "{{ ludus_atomic_red_team_install_path_windows }}"
+  when: not (ludus_atomic_red_team_module.stat.exists | default(false) | bool)
 
 - name: Download the atomics installer
   ansible.windows.win_get_url:
     url: https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicsfolder.ps1
-    dest: '{{ atomic_red_team_install_path_windows }}\install-atomicsfolder.ps1'
+    dest: '{{ ludus_atomic_red_team_install_path_windows }}\install-atomicsfolder.ps1'
     validate_certs: true
   when:
-    - atomic_red_team_install_atomics | bool
-    - not (atomic_red_team_atomics.stat.exists | default(false) | bool)
+    - ludus_atomic_red_team_install_atomics | bool
+    - not (ludus_atomic_red_team_atomics.stat.exists | default(false) | bool)
 
 - name: Run the atomics installer
   ansible.windows.win_powershell:
@@ -279,12 +279,12 @@
           Install-AtomicsFolder -InstallPath $InstallPath
       }
     parameters:
-      InstallerScript: '{{ atomic_red_team_install_path_windows }}\install-atomicsfolder.ps1'
-      InstallPath: "{{ atomic_red_team_install_path_windows }}"
-      NoPayloads: "{{ atomic_red_team_no_payloads }}"
+      InstallerScript: '{{ ludus_atomic_red_team_install_path_windows }}\install-atomicsfolder.ps1'
+      InstallPath: "{{ ludus_atomic_red_team_install_path_windows }}"
+      NoPayloads: "{{ ludus_atomic_red_team_no_payloads }}"
   when:
-    - atomic_red_team_install_atomics | bool
-    - not (atomic_red_team_atomics.stat.exists | default(false) | bool)
+    - ludus_atomic_red_team_install_atomics | bool
+    - not (ludus_atomic_red_team_atomics.stat.exists | default(false) | bool)
 
 - name: Verify the Atomic Red Team installation explicitly
   ansible.windows.win_powershell:
@@ -339,8 +339,8 @@
           $Ansible.Failed = $true
       }
     parameters:
-      InstallPath: "{{ atomic_red_team_install_path_windows }}"
-      InstallAtomics: "{{ atomic_red_team_install_atomics }}"
+      InstallPath: "{{ ludus_atomic_red_team_install_path_windows }}"
+      InstallAtomics: "{{ ludus_atomic_red_team_install_atomics }}"
 
 - name: Collect PowerShell homes for the managed profiles
   ansible.windows.win_powershell:
@@ -363,14 +363,14 @@
       }
       $Ansible.Changed = $false
       $Ansible.Result = @($homes | Select-Object -Unique)
-  register: atomic_red_team_profile_homes
+  register: ludus_atomic_red_team_profile_homes
 
 - name: Fail when no PowerShell home was found
   ansible.builtin.assert:
     that:
-      - (atomic_red_team_profile_homes.result | default([]) | length) > 0
+      - (ludus_atomic_red_team_profile_homes.result | default([]) | length) > 0
     fail_msg: Unable to determine a PowerShell home for the Atomic Red Team profile.
-  register: atomic_red_team_profile_homes_assertion
+  register: ludus_atomic_red_team_profile_homes_assertion
 
 - name: Reconcile the managed Atomic Red Team profile block
   ansible.windows.win_powershell:
@@ -441,13 +441,13 @@
           [System.IO.File]::WriteAllText($profilePath, $updated, $utf8)
       }
     parameters:
-      ProfileHome: "{{ atomic_red_team_profile_home }}"
-      InstallPath: "{{ atomic_red_team_install_path_windows }}"
-      InstallAtomics: "{{ atomic_red_team_install_atomics }}"
-      Marker: "{{ atomic_red_team_profile_marker }}"
-  loop: "{{ atomic_red_team_profile_homes.result | default([]) }}"
+      ProfileHome: "{{ ludus_atomic_red_team_profile_home }}"
+      InstallPath: "{{ ludus_atomic_red_team_install_path_windows }}"
+      InstallAtomics: "{{ ludus_atomic_red_team_install_atomics }}"
+      Marker: "{{ ludus_atomic_red_team_profile_marker }}"
+  loop: "{{ ludus_atomic_red_team_profile_homes.result | default([]) }}"
   loop_control:
-    loop_var: atomic_red_team_profile_home
+    loop_var: ludus_atomic_red_team_profile_home
 
 - name: Apply the requested execution policy when it is not GPO-controlled
   ansible.windows.win_powershell:
@@ -481,18 +481,18 @@
           gpo_controlled = $gpoControlled
       }
     parameters:
-      Policy: "{{ atomic_red_team_execution_policy }}"
-  register: atomic_red_team_execution_policy_result
+      Policy: "{{ ludus_atomic_red_team_execution_policy }}"
+  register: ludus_atomic_red_team_execution_policy_result
 
 - name: Fail when a GPO controls a restrictive execution policy
   ansible.builtin.fail:
     msg: >-
-      Execution policy is {{ atomic_red_team_execution_policy_result.result.effective }}
+      Execution policy is {{ ludus_atomic_red_team_execution_policy_result.result.effective }}
       and is controlled by MachinePolicy or UserPolicy:
-      {{ atomic_red_team_execution_policy_result.result.observed | join(', ') }}.
+      {{ ludus_atomic_red_team_execution_policy_result.result.observed | join(', ') }}.
   when:
-    - atomic_red_team_execution_policy_result.result.effective in ['Restricted', 'AllSigned']
-    - atomic_red_team_execution_policy_result.result.gpo_controlled | bool
+    - ludus_atomic_red_team_execution_policy_result.result.effective in ['Restricted', 'AllSigned']
+    - ludus_atomic_red_team_execution_policy_result.result.gpo_controlled | bool
 
 - name: Verify Invoke-AtomicTest in a fresh PowerShell session
   ansible.windows.win_powershell:

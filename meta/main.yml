@@ -1,6 +1,6 @@
 ---
 galaxy_info:
-  role_name: atomic_red_team
+  role_name: ludus_atomic_red_team
   author: dotknewt
   description: Install Invoke-AtomicRedTeam and its atomics on Windows and Linux.
   license: AGPL-3.0-or-later
